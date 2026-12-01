@@ -48,6 +48,32 @@ class InvoicingTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_invoice_path(credit_note)
   end
 
+  test "an issued invoice is duplicated into a new draft" do
+    invoice = create_draft
+    invoice.update!(prices_include_vat: true, notes: "Payée en partie")
+    post issue_invoice_path(invoice)
+
+    assert_difference -> { Invoice.count } do
+      post duplicate_invoice_path(invoice)
+    end
+    duplicate = Invoice.last
+    assert_redirected_to edit_invoice_path(duplicate)
+    assert duplicate.draft? && duplicate.invoice? && duplicate.admin?
+    assert_nil duplicate.number
+    assert_equal Date.current, duplicate.issued_on
+    assert_equal [ invoice.client, invoice.label, invoice.vat_regime, true, invoice.amount, invoice.vat_amount ],
+                 [ duplicate.client, duplicate.label, duplicate.vat_regime, duplicate.prices_include_vat, duplicate.amount, duplicate.vat_amount ]
+    assert_equal invoice.lines.map { |line| line.slice(:description, :quantity, :unit, :unit_price, :vat_rate) },
+                 duplicate.lines.map { |line| line.slice(:description, :quantity, :unit, :unit_price, :vat_rate) }
+    assert_nil duplicate.notes
+    assert_equal invoice.lines.size, invoice.reload.lines.size
+
+    post credit_note_invoice_path(invoice)
+    assert_no_difference -> { Invoice.count } do
+      post duplicate_invoice_path(Invoice.last)
+    end
+  end
+
   test "blank rows sent by the form keep their defaults and are ignored" do
     blank = { description: "", quantity: "1", unit: "unit", unit_price: "0.0", vat_rate: "21", _destroy: "false" }
     post invoices_path, params: { invoice: { source: "admin", client_id: clients(:dici).id, label: "Refonte", issued_on: "2026-10-24", vat_regime: "standard",

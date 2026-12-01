@@ -28,7 +28,8 @@ module AdminMcp
     plans: [ Plans::ListPlans, Plans::SavePlan, Plans::DeletePlan, Plans::AddPlanPrice, Plans::DeletePlanPrice ],
     fixed_costs: [ FixedCosts::ListFixedCosts, FixedCosts::SaveFixedCost, FixedCosts::DeleteFixedCost ],
     invoices: [ Invoices::ListInvoices, Invoices::GetInvoice, Invoices::SaveInvoice, Invoices::IssueInvoice,
-                Invoices::SendInvoice, Invoices::CreateCreditNote, Invoices::DeleteInvoice ]
+                Invoices::SendInvoice, Invoices::CreateCreditNote, Invoices::DuplicateInvoice,
+                Invoices::DeleteInvoice ]
   }.freeze
 
   def self.tools = DOMAINS.values.flatten
