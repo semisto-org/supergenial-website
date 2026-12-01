@@ -108,6 +108,11 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_equal 1250.0, result.dig("structuredContent", "invoice", "amount_excl_vat")
     assert_equal 2, Invoice.find(invoice["id"]).lines.count
 
+    result = call_tool(token, "duplicate_invoice", invoice_id: invoice["id"])
+    duplicate = result.dig("structuredContent", "invoice")
+    assert_equal [ "draft", 1250.0 ], [ duplicate["status"], duplicate["amount_excl_vat"] ]
+    assert_not_equal invoice["id"], duplicate["id"]
+
     call_tool(token, "delete_invoice", id: invoice["id"])
     assert_not Invoice.exists?(invoice["id"])
   end

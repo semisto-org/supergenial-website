@@ -30,6 +30,7 @@ Rails.application.routes.draw do
       post :issue
       post :deliver
       post :credit_note
+      post :duplicate
       get :pdf
       get :ubl
     end

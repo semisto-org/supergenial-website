@@ -1,7 +1,7 @@
 class InvoicesController < ApplicationController
   EXTRA_BLANK_LINES = 1
 
-  before_action :set_invoice, only: %i[ show edit update destroy issue deliver credit_note pdf ubl ]
+  before_action :set_invoice, only: %i[ show edit update destroy issue deliver credit_note duplicate pdf ubl ]
 
   def index
     @year = (params[:year] || Date.current.year).to_i
@@ -74,6 +74,13 @@ class InvoicesController < ApplicationController
     credit_note = @invoice.build_credit_note
     credit_note.save!
     redirect_to edit_invoice_path(credit_note), notice: "Note de crédit en brouillon : ajuste les lignes à créditer, puis émets-la."
+  end
+
+  def duplicate
+    return redirect_to(@invoice, alert: "Seules les factures faites dans l'admin se dupliquent.") unless @invoice.duplicable?
+    duplicate = @invoice.build_duplicate
+    duplicate.save!
+    redirect_to edit_invoice_path(duplicate), notice: "Copie en brouillon : vérifie les lignes et les périodes, puis émets-la."
   end
 
   def pdf

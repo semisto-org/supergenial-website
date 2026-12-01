@@ -9,6 +9,7 @@
             form: { data: { turbo_confirm: "Envoyer #{@invoice.number} à #{@invoice.client} #{@invoice.client.peppol_id.present? ? 'par Peppol' : 'par e-mail'} ?" } } %>
       <%= button_to "Note de crédit", credit_note_invoice_path(@invoice), class: "button button--ghost" if @invoice.invoice? %>
     <% end %>
+    <%= button_to "Dupliquer", duplicate_invoice_path(@invoice), class: "button button--ghost" if @invoice.duplicable? %>
   <% end %>
 <% end %>
 
