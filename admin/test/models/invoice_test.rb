@@ -127,6 +127,36 @@ class InvoiceTest < ActiveSupport::TestCase
     assert_match "Autoliquidation", document[:note]
   end
 
+  test "a discount line goes to Peppol with a positive price and a negative quantity" do
+    invoice = draft(lines: [ { description: "Développement", quantity: 2, unit: "hour", unit_price: 80, vat_rate: 21 },
+                             { description: "Ristourne", quantity: 1, unit_price: -30, vat_rate: 21 } ])
+    invoice.issue!
+    assert_equal 130, invoice.amount
+    discount = PeppolDocument.new(invoice).to_h[:lines].second
+    assert_equal({ quantity: "-1.00", netPriceAmount: "30.00", netAmount: "-30.00" }, discount.slice(:quantity, :netPriceAmount, :netAmount))
+    assert InvoicePdf.new(invoice).render.start_with?("%PDF")
+
+    credit_note = invoice.build_credit_note
+    credit_note.save!
+    credit_note.issue!
+    lines = PeppolDocument.new(credit_note).to_h[:lines]
+    assert lines.all? { |line| line[:netPriceAmount].to_d >= 0 }
+    assert_equal %w[ 160.00 -30.00 ], lines.pluck(:netAmount)
+  end
+
+  test "a discount entered VAT included keeps the entered total in Peppol" do
+    invoice = draft(prices_include_vat: true, lines: [ { description: "Atelier", quantity: 2, unit_price: 40, vat_rate: 21 },
+                                                       { description: "Ristourne", quantity: 1, unit_price: -10, vat_rate: 21 } ])
+    invoice.issue!
+    document = PeppolDocument.new(invoice).to_h
+    assert_equal "70.00", document[:totals][:payableAmount]
+    document[:lines].each do |line|
+      assert line[:netPriceAmount].to_d >= 0
+      assert_equal line[:netAmount].to_d, (line[:quantity].to_d * line[:netPriceAmount].to_d).round(2)
+    end
+    assert_equal document[:totals][:linesAmount].to_d, document[:lines].sum { |line| line[:netAmount].to_d }
+  end
+
   test "peppol document of an invoice" do
     invoice = draft
     invoice.issue!(on: Date.new(2026, 10, 24))
