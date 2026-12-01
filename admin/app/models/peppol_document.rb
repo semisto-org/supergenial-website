@@ -50,11 +50,15 @@ class PeppolDocument
       [ { paymentMethod: "credit_transfer", reference: @invoice.structured_reference, iban: @invoice.seller["iban"], financialInstitutionBranch: @invoice.seller["bic"].presence }.compact ]
     end
 
+    # A discount is entered as a line with a negative unit price. Peppol forbids negative prices (BR-27) but allows
+    # negative quantities, so such a line goes out with the sign carried by its quantity: the line amount is unchanged.
     def lines
       @invoice.lines.map.with_index(1) do |line, index|
+        quantity, unit_price = line.quantity.to_d, line.net_unit_price
+        quantity, unit_price = -quantity, -unit_price if unit_price.negative?
         {
-          id: index.to_s, name: line.description, quantity: decimal(line.quantity), unitCode: line.unit_code,
-          netPriceAmount: price(line.net_unit_price), netAmount: decimal(line.net_amount),
+          id: index.to_s, name: line.description, quantity: decimal(quantity), unitCode: line.unit_code,
+          netPriceAmount: price(unit_price), netAmount: decimal(line.net_amount),
           vat: { category: @invoice.vat_category, percentage: decimal(@invoice.standard? ? line.vat_rate : 0) },
           billingPeriod: (line.period_start && line.period_end ? { startDate: line.period_start.iso8601, endDate: line.period_end.iso8601 } : nil)
         }.compact
