@@ -9,6 +9,8 @@ module AdminMcp
     hosting, domain names, re-invoicing), subscription plans with dated prices, fixed costs and invoices.
     Sales invoices are made in the admin: a draft (lines, VAT regime) is issued (legal number, then immutable),
     sent over Peppol via Recommand, and corrected only by credit notes. Older documents come from OkiOki and Harvest.
+    Bank movements are read every morning and reconciled with the sales or purchase invoice they pay: start with
+    list_bank_transactions (status unmatched, with_candidates) and never guess between several possible documents.
     Stored values (statuses, kinds, periods) are French codes such as "a_facturer" or "mensuel": use the enums
     given in each tool schema. Amounts are in euros, excluding VAT unless named otherwise. Dates are ISO 8601 (YYYY-MM-DD).
     Start with search_clients or get_dashboard. Before deleting anything, show the user what will be deleted
@@ -29,7 +31,10 @@ module AdminMcp
     fixed_costs: [ FixedCosts::ListFixedCosts, FixedCosts::SaveFixedCost, FixedCosts::DeleteFixedCost ],
     invoices: [ Invoices::ListInvoices, Invoices::GetInvoice, Invoices::SaveInvoice, Invoices::IssueInvoice,
                 Invoices::SendInvoice, Invoices::CreateCreditNote, Invoices::DuplicateInvoice,
-                Invoices::DeleteInvoice ]
+                Invoices::DeleteInvoice ],
+    purchase_invoices: [ PurchaseInvoices::ListPurchaseInvoices ],
+    bank_transactions: [ BankTransactions::ListBankTransactions, BankTransactions::MatchBankTransactions,
+                         BankTransactions::ClassifyBankTransactions, BankTransactions::UnmatchBankTransaction ]
   }.freeze
 
   def self.tools = DOMAINS.values.flatten

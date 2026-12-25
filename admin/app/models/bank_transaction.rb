@@ -26,6 +26,9 @@ class BankTransaction < ApplicationRecord
 
   def reconciled_with = invoice || purchase_invoice
 
+  # The signed amount of the movement that would pay this document exactly.
+  def expected_amount(document) = document.is_a?(Invoice) ? document.total : -document.sign * document.total
+
   # Sales invoices for money in, purchases for money out, closest first.
   def candidates
     credit? ? sales_candidates : purchase_candidates
@@ -44,7 +47,7 @@ class BankTransaction < ApplicationRecord
   def unmatch!
     transaction do
       document = reconciled_with
-      update!(invoice: nil, purchase_invoice: nil, status: "unmatched")
+      update!(invoice: nil, purchase_invoice: nil, status: "unmatched", category: nil)
       document&.update!(paid_on: nil) if document&.paid_on == booked_on
     end
   end
