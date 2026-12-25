@@ -117,6 +117,55 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_not Invoice.exists?(invoice["id"])
   end
 
+  test "bank movements are reconciled, classified and undone" do
+    token = issue_token
+    invoice = Invoice.create!(client: clients(:dici), label: "Maintenance", issued_on: "2026-09-30", amount: 100, vat_amount: 21,
+                              status: "issued", source: "okioki", number: "2026-043")
+    purchase = PurchaseInvoice.create!(supplier: suppliers(:belgian), number: "A-1", issued_on: "2026-09-28", amount: 200, vat_amount: 42)
+    payment = BankTransaction.create!(booked_on: "2026-10-02", amount: 121, counterparty_name: "Client fictif")
+    expense = BankTransaction.create!(booked_on: "2026-10-03", amount: -242)
+    fees = BankTransaction.create!(booked_on: "2026-10-04", amount: -5)
+
+    result = call_tool(token, "list_bank_transactions", status: "unmatched", direction: "in", with_candidates: true)
+    listed = result.dig("structuredContent", "bank_transactions").sole
+    assert_equal [ payment.id, 121.0 ], listed.values_at("id", "amount")
+    candidate = listed["candidates"].find { |document| document["id"] == invoice.id }
+    assert_equal [ "invoice", true ], candidate.values_at("document_type", "exact_amount")
+
+    invoice_match = { bank_transaction_id: payment.id, document_type: "invoice", document_id: invoice.id }
+    result = call_tool(token, "match_bank_transactions", matches: [ invoice_match, { bank_transaction_id: fees.id, document_type: "purchase_invoice", document_id: purchase.id } ])
+    assert result["isError"], "the amounts differ"
+    assert payment.reload.unmatched?, "one refusal cancels the whole call"
+    assert_not invoice.reload.paid?
+
+    result = call_tool(token, "match_bank_transactions", matches: [ invoice_match, { bank_transaction_id: expense.id, document_type: "purchase_invoice", document_id: purchase.id } ])
+    assert_not result["isError"]
+    assert_equal Date.new(2026, 10, 2), invoice.reload.paid_on
+    assert_equal Date.new(2026, 10, 3), purchase.reload.paid_on
+
+    second = BankTransaction.create!(booked_on: "2026-10-05", amount: 121)
+    assert call_tool(token, "match_bank_transactions", matches: [ invoice_match.merge(bank_transaction_id: second.id) ])["isError"], "one movement per document"
+
+    call_tool(token, "classify_bank_transactions", ids: [ fees.id ], category: "bank_fees")
+    assert_equal [ "ignored", "bank_fees" ], fees.reload.values_at(:status, :category)
+    assert call_tool(token, "classify_bank_transactions", ids: [ payment.id ], category: "other")["isError"]
+
+    call_tool(token, "unmatch_bank_transaction", id: payment.id)
+    assert payment.reload.unmatched?
+    assert_not invoice.reload.paid?
+    call_tool(token, "unmatch_bank_transaction", id: fees.id)
+    assert_equal [ "unmatched", nil ], fees.reload.values_at(:status, :category)
+  end
+
+  test "purchase invoices are found by supplier or number" do
+    purchase = PurchaseInvoice.create!(supplier: suppliers(:belgian), number: "ZX-771", issued_on: "2026-09-28", amount: 200, vat_amount: 42)
+    PurchaseInvoice.create!(supplier: suppliers(:hoster), number: "B-1", issued_on: "2026-09-28", amount: 10, paid_on: "2026-09-29")
+
+    result = call_tool(issue_token, "list_purchase_invoices", query: "zx-77", year: 2026, unpaid_only: true)
+    listed = result.dig("structuredContent", "purchase_invoices").sole
+    assert_equal [ purchase.id, 242.0, false ], listed.values_at("id", "total_incl_vat", "paid")
+  end
+
   test "tool errors are reported to Claude, not raised" do
     token = issue_token
 

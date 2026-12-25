@@ -97,4 +97,28 @@ module AdminMcp::Serializer
                vat_subtotals: invoice.vat_subtotals.map { |row| row.transform_values { |value| money(value) } },
                credit_notes: invoice.credit_notes.map { |note| { id: note.id, number: note.number, status: note.status } })
   end
+
+  def purchase_invoice(purchase)
+    purchase.slice(:id, :supplier_id, :kind, :status, :source, :number, :issued_on, :due_on, :paid_on, :currency)
+            .merge(supplier_name: purchase.supplier&.name || purchase.seller_name,
+                   total_incl_vat: money(purchase.sign * purchase.total), paid: purchase.paid_on.present?)
+  end
+
+  def bank_transaction(transaction, candidates: false)
+    data = transaction.slice(:id, :booked_on, :counterparty_name, :counterparty_iban, :communication, :structured_reference,
+                             :status, :category, :notes)
+                      .merge(amount: money(transaction.amount), matched_with: transaction.reconciled_with&.then { |document| payable(document) })
+    return data unless candidates && transaction.unmatched?
+
+    data.merge(candidates: transaction.candidates.map { |document|
+      payable(document).merge(exact_amount: transaction.expected_amount(document) == transaction.amount)
+    })
+  end
+
+  # A document a bank movement can pay.
+  def payable(document)
+    return invoice(document).slice(:id, :number, :label, :client_name, :issued_on, :paid_on, :total_incl_vat).merge(document_type: "invoice") if document.is_a?(Invoice)
+
+    purchase_invoice(document).slice(:id, :number, :supplier_name, :issued_on, :paid_on, :total_incl_vat).merge(document_type: "purchase_invoice")
+  end
 end
