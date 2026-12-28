@@ -3,7 +3,7 @@ class PurchaseInvoicesController < ApplicationController
 
   def index
     @status = params[:status].presence_in(PurchaseInvoice::STATUSES.keys)
-    @purchase_invoices = PurchaseInvoice.recent.includes(:supplier, :expense_category, document_attachment: :blob)
+    @purchase_invoices = PurchaseInvoice.recent.includes(:supplier, :expense_category, :collaborator, document_attachment: :blob)
     @purchase_invoices = @purchase_invoices.where(status: @status) if @status
     @counts = PurchaseInvoice.group(:status).count
     @peppol_reminders = PurchaseInvoice.where.not(source: "peppol").where(issued_on: 1.year.ago..).includes(:supplier)
@@ -89,7 +89,7 @@ class PurchaseInvoicesController < ApplicationController
     end
 
     def purchase_invoice_params
-      params.expect(purchase_invoice: %i[ document supplier_id expense_category_id fixed_cost_id kind number issued_on due_on paid_on currency
+      params.expect(purchase_invoice: %i[ document supplier_id expense_category_id fixed_cost_id collaborator_id kind number issued_on due_on paid_on currency
                                           original_amount exchange_rate amount vat_amount vat_regime vat_rate base_grid vat_deductible_percent notes ])
     end
 end

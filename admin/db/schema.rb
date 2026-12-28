@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -326,7 +326,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_140000) do
     t.string "external_id"
     t.integer "vat_period_id"
     t.boolean "prices_include_vat", default: false, null: false
+    t.integer "collaborator_id"
     t.index ["client_id"], name: "index_invoices_on_client_id"
+    t.index ["collaborator_id"], name: "index_invoices_on_collaborator_id"
     t.index ["credited_invoice_id"], name: "index_invoices_on_credited_invoice_id"
     t.index ["issued_on"], name: "index_invoices_on_issued_on"
     t.index ["number"], name: "index_invoices_on_number", unique: true, where: "number IS NOT NULL AND source = 'admin'"
@@ -462,6 +464,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "vat_period_id"
+    t.integer "collaborator_id"
+    t.index ["collaborator_id"], name: "index_purchase_invoices_on_collaborator_id"
     t.index ["expense_category_id"], name: "index_purchase_invoices_on_expense_category_id"
     t.index ["fixed_cost_id"], name: "index_purchase_invoices_on_fixed_cost_id"
     t.index ["issued_on"], name: "index_purchase_invoices_on_issued_on"

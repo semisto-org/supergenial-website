@@ -19,3 +19,11 @@ accountant:
   role: accountant
   otp_secret: KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU
   otp_enabled_at: 2026-10-01 10:00:00
+
+collaborator:
+  email_address: collaborateur@example.com
+  name: Camille Fictif
+  password_digest: <%= password_digest %>
+  role: collaborator
+  otp_secret: KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU
+  otp_enabled_at: 2026-10-01 10:00:00

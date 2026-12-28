@@ -30,7 +30,7 @@
       <% @purchase_invoices.each do |purchase| %>
         <tr>
           <td class="nowrap"><%= date(purchase.issued_on) %></td>
-          <td><%= link_to purchase.supplier&.name || purchase.seller_name || purchase.email_subject.presence || "À identifier", purchase %></td>
+          <td><%= link_to purchase.supplier&.name || purchase.seller_name || purchase.email_subject.presence || "À identifier", purchase %><% if purchase.collaborator %> <%= badge(purchase.collaborator, "prospect") %><% end %></td>
           <td class="nowrap"><%= purchase.number.presence || "–" %><% if purchase.credit_note? %> <small class="muted">NC</small><% end %></td>
           <td><%= purchase.expense_category || "–" %></td>
           <td class="num"><%= eur(purchase.sign * purchase.amount) %></td>

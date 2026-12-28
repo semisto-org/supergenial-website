@@ -7,9 +7,10 @@ class Invoice < ApplicationRecord
   include Commentable
   include Choices
   include VatDeclared
+  include CollaboratorTagged
 
-  # What can still change once an admin document is issued: payment, notes and delivery tracking.
-  MUTABLE_WHEN_ISSUED = %w[ paid_on notes ubl_xml peppol_status peppol_document_id sent_at send_error updated_at ].freeze
+  # What can still change once an admin document is issued: payment, notes, collaborator and delivery tracking.
+  MUTABLE_WHEN_ISSUED = %w[ paid_on notes collaborator_id ubl_xml peppol_status peppol_document_id sent_at send_error updated_at ].freeze
 
   choices :kind, invoice: "Facture", credit_note: "Note de crédit"
   choices :status, draft: "Brouillon", issued: "Émise"
@@ -132,17 +133,17 @@ class Invoice < ApplicationRecord
   # Only invoices made in the admin have lines to copy; credit notes always follow from the invoice they correct.
   def duplicable? = admin? && invoice?
 
-  # A new draft invoice with the same client, project, label, VAT settings and lines. Number, dates, payment and
+  # A new draft invoice with the same client, project, collaborator, label, VAT settings and lines. Number, dates, payment and
   # delivery start over: the number is given when the copy is issued.
   def build_duplicate
-    Invoice.new(kind: "invoice", source: "admin", status: "draft", client:, project:, label:, vat_regime:, prices_include_vat:,
+    Invoice.new(kind: "invoice", source: "admin", status: "draft", client:, project:, collaborator:, label:, vat_regime:, prices_include_vat:,
                 issued_on: Date.current).tap do |duplicate|
       lines.each { |line| duplicate.lines.build(line.slice(:position, :description, :quantity, :unit, :unit_price, :vat_rate, :period_start, :period_end)) }
     end
   end
 
   def build_credit_note
-    Invoice.new(kind: "credit_note", source: "admin", status: "draft", client:, project:, credited_invoice: self, vat_regime:, prices_include_vat:,
+    Invoice.new(kind: "credit_note", source: "admin", status: "draft", client:, project:, collaborator:, credited_invoice: self, vat_regime:, prices_include_vat:,
                 issued_on: Date.current, label: "Note de crédit sur la facture #{number}").tap do |credit_note|
       lines.each { |line| credit_note.lines.build(line.slice(:position, :description, :quantity, :unit, :unit_price, :vat_rate, :period_start, :period_end)) }
     end

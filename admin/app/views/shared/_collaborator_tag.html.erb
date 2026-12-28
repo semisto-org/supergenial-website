@@ -1,0 +1,12 @@
+<%# Tags a document with a collaborator from its page, even once it is issued or booked. %>
+<% if can_write? && (options = collaborator_options(document.collaborator_id)).any? %>
+  <div class="card">
+    <%= form_with model: document, class: "inline-form" do |f| %>
+      <%= f.label :collaborator_id, "Concerne" %>
+      <%= f.select :collaborator_id, options, include_blank: "Personne en particulier" %>
+      <%= f.submit "Enregistrer", class: "button button--small" %>
+    <% end %>
+  </div>
+<% elsif document.collaborator %>
+  <p class="muted">Concerne <%= link_to document.collaborator, collaborator_path(document.collaborator) %></p>
+<% end %>

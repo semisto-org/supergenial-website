@@ -52,6 +52,7 @@ fr:
         expense_category: Catégorie
         expense_category_id: Catégorie
         fixed_cost_id: Frais fixe
+        collaborator_id: Concerne
         kind: Type
         number: N° de facture
         issued_on: Date de facture
@@ -194,6 +195,7 @@ fr:
       invoice:
         client: Client
         project: Projet
+        collaborator_id: Concerne
         number: Numéro
         label: Libellé
         issued_on: Date

@@ -8,8 +8,12 @@ class User < ApplicationRecord
   has_many :oauth_tokens, class_name: "Oauth::Token", dependent: :delete_all
   has_many :oauth_authorization_codes, class_name: "Oauth::AuthorizationCode", dependent: :delete_all
 
+  has_many :tagged_invoices, class_name: "Invoice", foreign_key: :collaborator_id, dependent: :restrict_with_error, inverse_of: :collaborator
+  has_many :tagged_purchase_invoices, class_name: "PurchaseInvoice", foreign_key: :collaborator_id, dependent: :restrict_with_error, inverse_of: :collaborator
+
   # admin: full access. accountant: reads everything, comments, and closes VAT periods.
-  choices :role, admin: "Administrateur", accountant: "Comptable"
+  # collaborator: only sees their own dashboard (CollaboratorAccount).
+  choices :role, admin: "Administrateur", accountant: "Comptable", collaborator: "Collaborateur"
 
   encrypts :otp_secret
 

@@ -1,5 +1,5 @@
 namespace :users do
-  desc "Crée ou met à jour un compte : bin/rails users:create EMAIL=… PASSWORD=… [ROLE=admin|accountant] [NAME=…]"
+  desc "Crée ou met à jour un compte : bin/rails users:create EMAIL=… PASSWORD=… [ROLE=admin|accountant|collaborator] [NAME=…]"
   task create: :environment do
     email, password = ENV.fetch("EMAIL"), ENV.fetch("PASSWORD")
     Current.actor_kind = "system"

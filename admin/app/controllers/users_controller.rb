@@ -1,4 +1,4 @@
-# Accounts with access to the admin (Michael, the accountant). Admins only.
+# Accounts with access to the admin (Michael, the accountant, collaborators). Admins only.
 class UsersController < ApplicationController
   require_admin
   before_action :set_user, only: %i[ edit update destroy reset_two_factor ]
@@ -8,7 +8,7 @@ class UsersController < ApplicationController
   end
 
   def new
-    @user = User.new(role: "accountant")
+    @user = User.new(role: params[:role].presence_in(User::ROLES.keys) || "accountant")
   end
 
   def create
@@ -37,9 +37,10 @@ class UsersController < ApplicationController
   def destroy
     if @user == Current.user
       redirect_to users_path, alert: "Tu ne peux pas supprimer ton propre compte."
-    else
-      @user.destroy
+    elsif @user.destroy
       redirect_to users_path, notice: "Compte supprimé.", status: :see_other
+    else
+      redirect_to users_path, alert: "Des factures ou des achats concernent #{@user} : retire-les d'abord de son tableau de bord.", status: :see_other
     end
   end
 

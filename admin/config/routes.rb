@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       get :ubl
     end
   end
+  resources :collaborators, only: %i[ index show ]
   resource :company_profile, only: %i[ show edit update ]
   resources :suppliers
   resources :purchase_invoices do

@@ -35,7 +35,7 @@
           <td class="nowrap"><%= date(invoice.issued_on) %></td>
           <td class="nowrap"><%= invoice.number %><% if invoice.credit_note? %> <small class="muted">NC</small><% end %></td>
           <td><%= link_to invoice.client, invoice.client %></td>
-          <td><%= link_to invoice.label, invoice %><% unless invoice.admin? %> <small class="muted"><%= invoice.source_label %></small><% end %></td>
+          <td><%= link_to invoice.label, invoice %><% unless invoice.admin? %> <small class="muted"><%= invoice.source_label %></small><% end %><% if invoice.collaborator %> <%= badge(invoice.collaborator, "prospect") %><% end %></td>
           <td class="num"><%= eur(invoice.amount) %></td>
           <td class="num"><%= invoice.admin? ? eur(invoice.total) : "–" %></td>
           <td><%= invoice_delivery_badge(invoice) %></td>

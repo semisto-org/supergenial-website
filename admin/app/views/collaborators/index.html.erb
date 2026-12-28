@@ -1,0 +1,23 @@
+<%= page_header "Collaborateurs" %>
+
+<% if @accounts.empty? %>
+  <%= empty_state "Aucun collaborateur.", hint: "Crée un compte avec le rôle Collaborateur : tu pourras ensuite lui attribuer des factures et des achats.",
+        action: (link_to("+ Compte", new_user_path(role: "collaborator"), class: "button button--ghost") if Current.user.admin?) %>
+<% else %>
+  <div class="card">
+    <table>
+      <thead><tr><th>Nom</th><th class="num">Recettes <%= Date.current.year %></th><th class="num">Dépenses <%= Date.current.year %></th><th class="num">Solde <%= Date.current.year %></th><th class="num">Solde total</th></tr></thead>
+      <tbody>
+        <% @accounts.each do |account| %>
+          <tr>
+            <td><%= link_to account.collaborator, collaborator_path(account.collaborator) %></td>
+            <td class="num"><%= eur(account.revenue) %></td>
+            <td class="num"><%= eur(account.expenses) %></td>
+            <td class="num"><%= eur(account.balance) %></td>
+            <td class="num"><%= eur(account.total_balance) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
