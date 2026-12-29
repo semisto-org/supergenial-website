@@ -6,6 +6,7 @@ class PurchaseInvoice < ApplicationRecord
   include Commentable
   include Choices
   include VatDeclared
+  include CollaboratorTagged
 
   DOCUMENT_TYPES = %w[ application/pdf image/png image/jpeg ].freeze
   MAX_DOCUMENT_SIZE = 15.megabytes
@@ -60,6 +61,15 @@ class PurchaseInvoice < ApplicationRecord
   def self_assessed_vat = reverse_charge? ? (amount.to_d * vat_rate.to_d / 100).round(2) : 0
 
   def deductible_vat = ((reverse_charge? ? self_assessed_vat : vat_amount.to_d) * vat_deductible_percent.to_d / 100).round(2)
+
+  # What the purchase really costs: excluding VAT, plus the VAT that is not deductible. Negative for credit notes.
+  def net_cost
+    vat = reverse_charge? ? self_assessed_vat : vat_amount.to_d
+    sign * (amount.to_d + vat - deductible_vat)
+  end
+
+  # Documents still to complete may have no date yet: they count from the day they arrived.
+  def dated_on = issued_on || created_at.to_date
 
   def country = supplier&.billing_country || seller_country
 

@@ -1,6 +1,7 @@
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create ]
   allow_without_two_factor only: :destroy
+  allow_collaborators only: :destroy
   allow_read_only_writes only: %i[ create destroy ]
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_session_path, alert: "Trop de tentatives, réessaie dans quelques minutes." }
 

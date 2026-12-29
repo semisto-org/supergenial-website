@@ -15,9 +15,10 @@ class McpController < ActionController::API
   end
 
   private
+    # Collaborators have no access to the MCP server, even with a token from a previous role.
     def authenticate
       @token = Oauth::Token.authenticate(bearer_token)
-      if @token
+      if @token && !@token.user.collaborator?
         @token.touch_last_used
       else
         response.set_header("WWW-Authenticate", %(Bearer resource_metadata="#{oauth_protected_resource_url}"))

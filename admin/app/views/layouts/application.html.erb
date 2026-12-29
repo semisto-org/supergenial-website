@@ -16,7 +16,8 @@
 
   <body>
     <%= render "layouts/icons" %>
-    <div class="app" data-controller="sidebar command-palette" data-command-palette-url-value="<%= search_path %>">
+    <% palette = !Current.user&.collaborator? %>
+    <div class="app" data-controller="sidebar<%= " command-palette" if palette %>"<% if palette %> data-command-palette-url-value="<%= search_path %>"<% end %>>
       <%= render "layouts/sidebar" %>
       <div class="sidebar-backdrop" data-action="click->sidebar#close"></div>
 
@@ -24,7 +25,7 @@
         <div class="mobilebar">
           <button type="button" class="icon-button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" data-sidebar-target="toggle" data-action="sidebar#toggle"><%= icon "menu" %></button>
           <%= link_to root_path, class: "workspace__home", "aria-label": "Super Admin" do %><span class="brand-logo" aria-hidden="true"></span><% end %>
-          <button type="button" class="icon-button mobilebar__search" aria-label="Rechercher" data-action="command-palette#open"><%= icon "search" %></button>
+          <% if palette %><button type="button" class="icon-button mobilebar__search" aria-label="Rechercher" data-action="command-palette#open"><%= icon "search" %></button><% end %>
         </div>
 
         <main class="page">
@@ -34,7 +35,7 @@
           <%= yield %>
         </main>
       </div>
-      <%= render "layouts/command_palette" %>
+      <%= render "layouts/command_palette" if palette %>
     </div>
   </body>
 </html>

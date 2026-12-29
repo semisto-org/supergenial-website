@@ -7,6 +7,9 @@
     <%= field f, :supplier_id, :select, Supplier.alphabetical.pluck(:name, :id), include_blank: purchase_invoice.seller_name.presence || "À identifier" %>
     <%= field f, :expense_category_id, :select, ExpenseCategory.ordered.map { |category| [ category.name, category.id ] }, include_blank: true %>
     <%= field f, :fixed_cost_id, :select, FixedCost.order(:name).pluck(:name, :id), include_blank: true %>
+    <% if (options = collaborator_options(purchase_invoice.collaborator_id)).any? %>
+      <%= field f, :collaborator_id, :select, options, include_blank: "Personne en particulier" %>
+    <% end %>
   </div>
   <div class="row">
     <%= field f, :kind, :select, PurchaseInvoice.kind_options %>

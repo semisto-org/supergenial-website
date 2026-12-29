@@ -57,6 +57,8 @@
   </div>
 </section>
 
+<%= render "shared/collaborator_tag", document: @purchase_invoice %>
+
 <% if @purchase_invoice.document.attached? || @purchase_invoice.ubl_xml.present? %>
   <div class="card">
     <h2>Document</h2>

@@ -44,7 +44,8 @@ La base est créée et migrée au démarrage du conteneur. Créer ensuite le com
 
 - Double authentification (TOTP) obligatoire : configurée à la première connexion. Téléphone perdu :
   `bin/rails users:reset_two_factor EMAIL=…` dans le terminal Coolify.
-- Rôles : `admin` (tout) et `accountant` (lit tout, commente, valide les catégories de dépenses, confirme les paramètres fiscaux, clôture la TVA). Les comptes se gèrent
+- Rôles : `admin` (tout), `collaborator` (uniquement son propre tableau de bord ; tout autre écran et le serveur MCP lui sont
+  fermés par défaut, voir `CollaboratorConfinement`) et `accountant` (lit tout, commente, valide les catégories de dépenses, confirme les paramètres fiscaux, clôture la TVA). Les comptes se gèrent
   dans « Comptes », ou `bin/rails users:create EMAIL=… PASSWORD=… ROLE=accountant NAME=…`.
 - Sessions valables 30 jours. Chaque modification est écrite dans le journal (`AuditEvent`), avec son auteur.
 - Les secrets 2FA sont chiffrés (Active Record encryption, clés dérivées de `SECRET_KEY_BASE`, ou
@@ -166,6 +167,7 @@ restaurer : télécharger le fichier, `bin/rails backups:decrypt FILE=… BACKUP
 | `TaxParameter` | Taux ou plafond fiscal daté et sourcé, confirmé par la comptable |
 | `FiscalPlan` | Rémunération mensuelle, versement de fin d'année et PLCI prévus pour une année |
 | `ExpenseCategory` | Catégorie d'achat et traitement comptable proposé (compte PCMN, TVA, déductibilité ISOC), validé par la comptable |
-| `User` | Compte : rôle admin ou comptable, 2FA |
+| `User` | Compte : rôle admin, comptable ou collaborateur, 2FA |
+| `CollaboratorAccount` | Recettes et dépenses des factures et achats attribués à un collaborateur (« Concerne ») |
 | `Comment` | Commentaire sur une fiche (client, contrat, fournisseur…), surtout pour la comptable |
 | `AuditEvent` | Journal append-only de chaque création, modification et suppression |

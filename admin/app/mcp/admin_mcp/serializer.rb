@@ -84,7 +84,7 @@ module AdminMcp::Serializer
 
   def invoice(invoice, detail: false)
     data = invoice.slice(:id, :client_id, :project_id, :kind, :status, :source, :number, :label, :issued_on, :due_on, :paid_on,
-                         :vat_regime, :prices_include_vat, :credited_invoice_id, :peppol_status, :sent_at)
+                         :vat_regime, :prices_include_vat, :credited_invoice_id, :collaborator_id, :peppol_status, :sent_at)
                   .merge(client_name: invoice.client.name, amount_excl_vat: money(invoice.amount),
                          vat_amount: money(invoice.vat_amount), total_incl_vat: money(invoice.total), paid: invoice.paid?)
     return data unless detail
@@ -99,9 +99,15 @@ module AdminMcp::Serializer
   end
 
   def purchase_invoice(purchase)
-    purchase.slice(:id, :supplier_id, :kind, :status, :source, :number, :issued_on, :due_on, :paid_on, :currency)
+    purchase.slice(:id, :supplier_id, :kind, :status, :source, :number, :issued_on, :due_on, :paid_on, :currency, :collaborator_id)
             .merge(supplier_name: purchase.supplier&.name || purchase.seller_name,
                    total_incl_vat: money(purchase.sign * purchase.total), paid: purchase.paid_on.present?)
+  end
+
+  def collaborator_account(account)
+    { id: account.collaborator.id, name: account.collaborator.display_name, revenue: money(account.revenue),
+      outstanding: money(account.outstanding), expenses: money(account.expenses), balance: money(account.balance),
+      total_balance: money(account.total_balance) }
   end
 
   def bank_transaction(transaction, candidates: false)

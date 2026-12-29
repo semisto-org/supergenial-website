@@ -97,6 +97,8 @@
   </div>
 <% end %>
 
+<%= render "shared/collaborator_tag", document: @invoice %>
+
 <% if @invoice.notes.present? %><div class="card"><h2>Notes</h2><%= simple_format(@invoice.notes) %></div><% end %>
 
 <%= render "shared/comments", commentable: @invoice %>

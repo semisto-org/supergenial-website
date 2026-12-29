@@ -3,6 +3,7 @@ require "rqrcode"
 # Mandatory two-factor setup, shown after the first login with a password.
 class TwoFactorSetupsController < ApplicationController
   allow_without_two_factor
+  allow_collaborators
   allow_read_only_writes
   before_action :redirect_if_enabled
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to two_factor_setup_path, alert: "Trop de tentatives, réessaie dans quelques minutes." }

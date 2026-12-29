@@ -5,7 +5,7 @@ class InvoicesController < ApplicationController
 
   def index
     @year = (params[:year] || Date.current.year).to_i
-    @invoices = Invoice.in_year(@year).includes(:client).recent
+    @invoices = Invoice.in_year(@year).includes(:client, :collaborator).recent
     @drafts = Invoice.draft.includes(:client).recent
   end
 
@@ -38,7 +38,7 @@ class InvoicesController < ApplicationController
   end
 
   def update
-    if @invoice.update(@invoice.locked? ? params.expect(invoice: %i[ paid_on notes ]) : invoice_params)
+    if @invoice.update(@invoice.locked? ? params.expect(invoice: %i[ paid_on notes collaborator_id ]) : invoice_params)
       redirect_to @invoice, notice: "Facture mise à jour."
     else
       add_blank_lines
@@ -108,7 +108,7 @@ class InvoicesController < ApplicationController
     end
 
     def invoice_params
-      params.expect(invoice: [ :client_id, :project_id, :number, :label, :issued_on, :amount, :paid_on, :notes, :source, :vat_regime, :prices_include_vat,
+      params.expect(invoice: [ :client_id, :project_id, :collaborator_id, :number, :label, :issued_on, :amount, :paid_on, :notes, :source, :vat_regime, :prices_include_vat,
                                lines_attributes: [ [ :id, :position, :description, :quantity, :unit, :unit_price, :vat_rate, :period_start, :period_end, :_destroy ] ] ])
     end
 end

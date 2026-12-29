@@ -33,6 +33,7 @@ module AdminMcp
                 Invoices::SendInvoice, Invoices::CreateCreditNote, Invoices::DuplicateInvoice,
                 Invoices::DeleteInvoice ],
     purchase_invoices: [ PurchaseInvoices::ListPurchaseInvoices ],
+    collaborators: [ Collaborators::ListCollaborators, Collaborators::TagDocuments ],
     bank_transactions: [ BankTransactions::ListBankTransactions, BankTransactions::MatchBankTransactions,
                          BankTransactions::ClassifyBankTransactions, BankTransactions::UnmatchBankTransaction ]
   }.freeze

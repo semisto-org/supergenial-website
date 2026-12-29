@@ -26,6 +26,11 @@ module FormHelper
     scope.map { |pack| [ "#{pack.client} · #{pack.label} (reste #{hours(pack.remaining_hours)})", pack.id ] }
   end
 
+  # The collaborators, plus the one already chosen if their role changed since.
+  def collaborator_options(selected_id = nil)
+    User.collaborator.or(User.where(id: selected_id)).order(:name, :email_address).map { |user| [ user.display_name, user.id ] }
+  end
+
   # Les formules actives, plus celle du contrat si elle a été retirée du catalogue.
   def plan_options(selected_id = nil)
     Plan.ordered.includes(:prices).select { |plan| plan.active? || plan.id == selected_id }

@@ -60,6 +60,7 @@ module ApplicationHelper
       [ "Taux horaire", :hourly_rates_path, :hourly_rates, "euro" ]
     ],
     "Comptabilité" => [
+      [ "Collaborateurs", :collaborators_path, :collaborators, "users" ],
       [ "Banque", :bank_transactions_path, :bank_transactions, "bank" ],
       [ "TVA", :vat_returns_path, :vat_returns, "percent" ],
       [ "Pilotage", :tax_projection_path, :tax_projections, "gauge" ]
@@ -82,7 +83,7 @@ module ApplicationHelper
   PAGE_ICONS = {
     "dashboard" => "🧭", "clients" => "🤝", "contacts" => "🤝", "projects" => "📁", "time_entries" => "⏱️",
     "packs" => "⏳", "contracts" => "🔁", "invoices" => "🧾", "plans" => "🏷️", "hourly_rates" => "💶",
-    "fixed_costs" => "📌", "suppliers" => "🚚", "audit_events" => "📜", "users" => "🔑",
+    "fixed_costs" => "📌", "suppliers" => "🚚", "audit_events" => "📜", "users" => "🔑", "collaborators" => "🧑‍💻",
     "purchase_invoices" => "📥", "bank_transactions" => "🏦", "vat_returns" => "🧮", "tax_projections" => "📈", "company_profiles" => "🏢", "dependences" => "🌍", "import_runs" => "📦", "bank_statements" => "🏦", "tax_parameters" => "📈", "expense_categories" => "📥", "two_factor_setups" => "🔐", "two_factors" => "🔐", "connections" => "🔌"
   }.freeze
 

@@ -4,6 +4,9 @@
   <div class="row">
     <%= field f, :client_id, :select, client_options, include_blank: "Choisir…", required: true %>
     <%= field f, :project_id, :select, project_options(invoice.client_id), include_blank: "Aucun" %>
+    <% if (options = collaborator_options(invoice.collaborator_id)).any? %>
+      <%= field f, :collaborator_id, :select, options, include_blank: "Personne en particulier" %>
+    <% end %>
   </div>
   <%= field f, :label, required: true %>
   <% if invoice.admin? %>

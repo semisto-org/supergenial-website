@@ -1,0 +1,76 @@
+<% own = Current.user == @account.collaborator %>
+<%= page_header own ? "Mon tableau de bord" : @account.collaborator.to_s %>
+
+<nav class="filters" aria-label="Année">
+  <% @account.years.each do |year| %>
+    <%= link_to year, collaborator_path(@account.collaborator, year:), class: ("is-active" if year == @account.year) %>
+  <% end %>
+</nav>
+
+<section class="stats">
+  <div class="stat">
+    <span class="stat__label">Recettes <%= @account.year %></span>
+    <strong class="stat__value"><%= eur(@account.revenue) %></strong>
+    <span class="stat__hint"><%= @account.outstanding.zero? ? "Tout est payé" : "Dont #{eur(@account.outstanding)} pas encore payés" %></span>
+  </div>
+  <div class="stat">
+    <span class="stat__label">Dépenses <%= @account.year %></span>
+    <strong class="stat__value"><%= eur(@account.expenses) %></strong>
+    <span class="stat__hint">Matériel et abonnements</span>
+  </div>
+  <div class="stat">
+    <span class="stat__label">Solde <%= @account.year %></span>
+    <strong class="stat__value"><%= eur(@account.balance) %></strong>
+    <span class="stat__hint">Recettes − dépenses</span>
+  </div>
+  <div class="stat">
+    <span class="stat__label">Solde total</span>
+    <strong class="stat__value"><%= eur(@account.total_balance) %></strong>
+    <span class="stat__hint">Toutes années confondues</span>
+  </div>
+</section>
+
+<div class="card">
+  <h2>Recettes</h2>
+  <% if @account.invoices.empty? %>
+    <%= empty_state "Aucune facture en #{@account.year}." %>
+  <% else %>
+    <table>
+      <thead><tr><th>Date</th><th>Facture</th><th>Paiement</th><th class="num">Montant</th></tr></thead>
+      <tbody>
+        <% @account.invoices.each do |invoice| %>
+          <tr>
+            <td class="nowrap"><%= date(invoice.issued_on) %></td>
+            <td><%= own ? invoice.label : link_to(invoice.label, invoice) %><% if invoice.credit_note? %> <small class="muted">note de crédit</small><% end %><br><small class="muted"><%= invoice.client %></small></td>
+            <td><%= invoice.paid? ? badge("payée le #{l(invoice.paid_on, format: :short)}", "facture") : badge("à encaisser", "a_facturer") %></td>
+            <td class="num"><%= eur(invoice.amount) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>
+
+<div class="card">
+  <h2>Dépenses</h2>
+  <% if @account.purchases.empty? %>
+    <%= empty_state "Aucun achat en #{@account.year}." %>
+  <% else %>
+    <table>
+      <thead><tr><th>Date</th><th>Fournisseur</th><th>Catégorie</th><th class="num">Montant</th></tr></thead>
+      <tbody>
+        <% @account.purchases.each do |purchase| %>
+          <% name = purchase.supplier&.name || purchase.seller_name.presence || "Fournisseur à identifier" %>
+          <tr>
+            <td class="nowrap"><%= date(purchase.dated_on) %></td>
+            <td><%= own ? name : link_to(name, purchase) %><% if purchase.credit_note? %> <small class="muted">note de crédit</small><% end %></td>
+            <td><%= purchase.expense_category || "–" %></td>
+            <td class="num"><%= eur(purchase.net_cost) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>
+
+<p class="hint">Montants hors TVA. La TVA que la société ne peut pas récupérer est comptée dans les dépenses.</p>
